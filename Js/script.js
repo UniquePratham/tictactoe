@@ -1,3 +1,10 @@
+// Browsers block audio until the user has interacted with the page, and the
+// rejected promise surfaced as an uncaught error on every load. Swallow it.
+function safePlay(audio) {
+    if (!audio) return;
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+}
 console.log('Welcome to TicTacToe');
 const bgMusic = new Audio("Resource/music.mp3");
 const turnMusic = new Audio("Resource/ting.mp3");
@@ -16,7 +23,7 @@ const choice1 = document.getElementById('choice1');
 const choice2 = document.getElementById('choice2');
 const choosegameContainer = document.querySelector('.choosegameContainer');
 const aboutgameContainer = document.querySelector('.aboutgameContainer');
-bgMusic.play();
+safePlay(bgMusic);
 // Function to Create Line
 const createLine = (classes) => {
     let line = document.createElement('div');
@@ -75,7 +82,7 @@ const checkWin = () => {
     ]
     wins.forEach(e => {
         if ((boxTexts[e[0]].innerText === boxTexts[e[1]].innerText) && (boxTexts[e[1]].innerText === boxTexts[e[2]].innerText) && (boxTexts[e[0]].innerText !== "")) {
-            gameoverMusic.play();
+            safePlay(gameoverMusic);
             document.querySelector('.gamewinner').innerText = `${boxTexts[e[0]].innerText} is the Winner!`;
             document.querySelector('.gameInfo').style.display = 'none';
             document.querySelector('.gameDecide').style.display = 'none';
@@ -97,7 +104,7 @@ const checkTie = () => {
         }
     });
     if (count == 9) {
-        gameoverMusic.play();
+        safePlay(gameoverMusic);
         document.querySelector('.gamewinner').style.display = 'inline-block';
         document.querySelector('.gamewinner').innerText = `Game is Tie Between Both !`;
         document.querySelector('.gameInfo').style.display = 'none';
@@ -157,7 +164,7 @@ choice1.addEventListener('click', () => {
                 }
                 boxText.innerText = chance;
                 chance = changeTurn();
-                turnMusic.play();
+                safePlay(turnMusic);
                 checkWin();
                 if (!gameover) {
                     checkTie();
@@ -262,7 +269,7 @@ choice2.addEventListener('click', () => {
             AIBox.style.color = 'red';
         }
         AIBoxText.innerText = aiPlayer;
-        turnMusic.play();
+        safePlay(turnMusic);
         chance = huPlayer;
     }
     // returns  list of the indexes of empty boxes on the Board
@@ -364,7 +371,7 @@ choice2.addEventListener('click', () => {
                         element.style.color = 'red';
                     }
                     boxText.innerText = huPlayer;
-                    turnMusic.play();
+                    safePlay(turnMusic);
                     chosenBoxValue = element.getAttribute('value');
                     placinginOrigBoard(chosenBoxValue, huPlayer);
                     checkWin();
